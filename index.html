@@ -131,7 +131,7 @@ stage.innerHTML = `
  </div></div>
  <form id="form" autocomplete="off">
    <label for="code">Whisper the secret word to open it
-     <span class="hint">Hint: ${esc(entry.hint || 'you know this one')}</span></label>
+     ${entry.hint ? `<span class="hint">Hint: ${esc(entry.hint)}</span>` : ''}</label>
    <input id="code" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" required>
    <button type="submit">Open envelope</button>
    <div class="err" id="err" role="alert"></div>
@@ -140,7 +140,7 @@ stage.innerHTML = `
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 async function decrypt(code){
   const enc = new TextEncoder();
-  const base = await crypto.subtle.importKey('raw', enc.encode(code.trim().toLowerCase()), 'PBKDF2', false, ['deriveKey']);
+  const base = await crypto.subtle.importKey('raw', enc.encode(code.toLowerCase().replace(/[^a-z0-9]/g,'')), 'PBKDF2', false, ['deriveKey']);
   const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:b64(entry.salt), iterations:150000, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['decrypt']);
   const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(entry.iv)}, key, b64(entry.ct));
   return JSON.parse(new TextDecoder().decode(plain));
